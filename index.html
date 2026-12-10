@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingClocks — Pre-Trade Readiness</title>
+  <style>
+    :root {
+      --bg-main: #191919;
+      --bg-card: #202020;
+      --bg-card-hover: #242424;
+      --bg-subtle: #272727;
+      --bg-input: #161616;
+      --border-color: #2f2f2f;
+      --text-primary: #ebebeb;
+      --text-secondary: #9b9b9b;
+      --text-muted: #6e6e6e;
+      --title-red: #ff7369;
+      --green: #3fb950;
+      --green-glow: rgba(63, 185, 80, 0.35);
+      --amber: #e3b341;
+      --blue: #58a6ff;
+      --red: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Kufi Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
+      min-height: 100vh;
+      padding: 20px 24px 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--title-red);
+      letter-spacing: -0.02em;
+    }
+
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .date-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .live-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tz-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Main Card Shell matching Notion dark cards */
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reset-btn {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-primary);
+      background-color: #2e2e2e;
+      border-color: #3d3d3d;
+    }
+
+    /* Completion Level Bar */
+    .progress-section {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+    }
+
+    .readiness-badge {
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    .lvl-none {
+      background: rgba(155, 155, 155, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .lvl-low {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--red);
+    }
+
+    .lvl-mid {
+      background: rgba(227, 179, 65, 0.15);
+      color: var(--amber);
+    }
+
+    .lvl-ready {
+      background: rgba(63, 185, 80, 0.16);
+      color: var(--green);
+    }
+
+    .pct-label {
+      font-weight: 700;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: #2c2c2c;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .progress-fill.complete {
+      box-shadow: 0 0 12px var(--green-glow);
+    }
+
+    /* Checklist Rows */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .step-item:hover {
+      background-color: var(--bg-card-hover);
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .step-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
+      border: 1.5px solid #525252;
+      border-radius: 4px;
+      background-color: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-checkbox:checked {
+      background-color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .step-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 4px;
+      height: 8px;
+      border: solid #ffffff;
+      border-width: 0 1.8px 1.8px 0;
+      transform: rotate(42deg);
+    }
+
+    .step-item.is-done .step-text {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(155, 155, 155, 0.5);
+    }
+
+    .delete-step-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+      opacity: 0.65;
+      transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .step-item:hover .delete-step-btn,
+    .delete-step-btn:focus {
+      opacity: 1;
+    }
+
+    .delete-step-btn:hover {
+      color: var(--red);
+      background-color: rgba(248, 81, 73, 0.12);
+    }
+
+    /* Add Step Form */
+    .add-step-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .step-input {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .step-input:focus {
+      border-color: var(--blue);
+    }
+
+    .step-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .add-btn {
+      background-color: rgba(88, 166, 255, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .add-btn:hover {
+      background-color: rgba(88, 166, 255, 0.24);
+    }
+
+    /* Readiness Factors Grid (inspired by top card in screenshot) */
+    .factors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .factor-chip {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .factor-chip:hover {
+      background-color: #2d2d2d;
+    }
+
+    .factor-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .factor-level {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      direction: ltr;
+    }
+
+    .lvl-tag-low {
+      background: rgba(248, 81, 73, 0.16);
+      color: var(--red);
+    }
+
+    .lvl-tag-mid {
+      background: rgba(227, 179, 65, 0.16);
+      color: var(--amber);
+    }
+
+    .lvl-tag-high {
+      background: rgba(63, 185, 80, 0.16);
+      color: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1 class="brand-title">Readiness</h1>
+      <div class="clock-bar">
+        <span class="date-text" id="headerDate">—</span>
+        <span class="live-time" id="headerTime">—</span>
+        <span class="tz-pill" id="headerTz">LOCAL</span>
+      </div>
+    </header>
+
+    <!-- Readiness Factors Card -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">مؤشرات الجاهزية الذهنية والبيئة</span>
+          <span class="count-pill" id="factorsScore">0%</span>
+        </div>
+        <button class="reset-btn" type="button" id="resetFactorsBtn" title="إعادة تعيين المؤشرات">
+          ↺ ريسيت المؤشرات
+        </button>
+      </div>
+      <div class="factors-grid" id="factorsGrid"></div>
+    </section>
+
+    <!-- Pre-Trade Checklist Card -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">خطوات ما قبل التداول</span>
+          <span class="count-pill" id="stepsCountPill">(0/0)</span>
+        </div>
+        <button class="reset-btn" type="button" id="resetStepsBtn" title="إلغاء تحديد جميع الخطوات وإعادتها للصفر">
+          ↺ ريسيت المهام
+        </button>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span class="readiness-badge lvl-none" id="readinessBadge">بانتظار البدء</span>
+          <span class="pct-label" id="completionPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="checklist" id="checklistContainer"></div>
+
+      <form class="add-step-form" id="addStepForm">
+        <input
+          type="text"
+          class="step-input"
+          id="newStepInput"
+          placeholder="أضف خطوة جديدة قبل التداول..."
+          autocomplete="off"
+        />
+        <button type="submit" class="add-btn">+ إضافة خطوة</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_STEPS_KEY = "tc_pretrade_steps_v1";
+    const STORAGE_FACTORS_KEY = "tc_pretrade_factors_v1";
+
+    const DEFAULT_STEPS = [
+      { id: "s-1", text: "راجعت أخبار اليوم والأحداث", done: false },
+      { id: "s-2", text: "مراقبة ساعتين على الأقل", done: false },
+      { id: "s-3", text: "السيولة والسبريد مناسبين للتنفيذ.", done: false },
+      { id: "s-4", text: "تحقق النموذج الذي أتداول عليه فعلاً، وليس مجرد تشابه بصري.", done: false }
+    ];
+
+    const FACTOR_LEVELS = [
+      { key: "Low", label: "Low", cls: "lvl-tag-low", pts: 0 },
+      { key: "Mid", label: "Mid", cls: "lvl-tag-mid", pts: 50 },
+      { key: "High", label: "High", cls: "lvl-tag-high", pts: 100 }
+    ];
+
+    const DEFAULT_FACTORS = [
+      { id: "sleep", name: "النوم", levelIdx: 0 },
+      { id: "focus", name: "التركيز", levelIdx: 0 },
+      { id: "fullness", name: "الشبع", levelIdx: 0 },
+      { id: "energy", name: "النشاط", levelIdx: 0 },
+      { id: "internet", name: "قوة الانترنت", levelIdx: 0 },
+      { id: "battery", name: "مستوى الشحن", levelIdx: 0 },
+      { id: "quiet", name: "هدوء المكان", levelIdx: 0 }
+    ];
+
+    let steps = loadSteps();
+    let factors = loadFactors();
+
+    function loadSteps() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STEPS_KEY);
+        if (!raw) return DEFAULT_STEPS.map(x => ({ ...x }));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_STEPS.map(x => ({ ...x }));
+      } catch {
+        return DEFAULT_STEPS.map(x => ({ ...x }));
+      }
+    }
+
+    function loadFactors() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FACTORS_KEY);
+        if (!raw) return DEFAULT_FACTORS.map(x => ({ ...x }));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_FACTORS.map(x => ({ ...x }));
+      } catch {
+        return DEFAULT_FACTORS.map(x => ({ ...x }));
+      }
+    }
+
+    function saveSteps() {
+      localStorage.setItem(STORAGE_STEPS_KEY, JSON.stringify(steps));
+    }
+
+    function saveFactors() {
+      localStorage.setItem(STORAGE_FACTORS_KEY, JSON.stringify(factors));
+    }
+
+    function format12h(date, withSeconds = false) {
+      return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        second: withSeconds ? "2-digit" : undefined,
+        hour12: true
+      });
+    }
+
+    function getLocalTzShort() {
+      try {
+        const parts = Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(new Date());
+        const tzPart = parts.find(p => p.type === "timeZoneName");
+        return tzPart ? tzPart.value : "LOCAL";
+      } catch {
+        return "LOCAL";
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("headerDate").textContent = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      document.getElementById("headerTime").textContent = format12h(now, true);
+      document.getElementById("headerTz").textContent = getLocalTzShort();
+    }
+
+    function getReadinessLevel(pct, total) {
+      if (total === 0 || pct === 0) {
+        return { text: "لم تبدأ بعد", cls: "lvl-none" };
+      }
+      if (pct < 50) {
+        return { text: "جاهزية منخفضة", cls: "lvl-low" };
+      }
+      if (pct < 100) {
+        return { text: "جاهزية متوسطة", cls: "lvl-mid" };
+      }
+      return { text: "جاهز للتداول", cls: "lvl-ready" };
+    }
+
+    function renderProgress() {
+      const total = steps.length;
+      const doneCount = steps.filter(s => s.done).length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      const level = getReadinessLevel(pct, total);
+
+      document.getElementById("stepsCountPill").textContent = `(${doneCount}/${total})`;
+      document.getElementById("completionPct").textContent = `${pct}%`;
+
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle("complete", pct === 100 && total > 0);
+
+      const badge = document.getElementById("readinessBadge");
+      badge.textContent = level.text;
+      badge.className = `readiness-badge ${level.cls}`;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      if (!steps.length) {
+        container.innerHTML = `<div style="color: var(--text-muted); font-size: 12.5px; padding: 8px 10px;">لا توجد خطوات حالياً — أضف خطوتك الأولى بالأسفل.</div>`;
+        renderProgress();
+        return;
+      }
+
+      container.innerHTML = steps.map(step => `
+        <div class="step-item ${step.done ? "is-done" : ""}">
+          <label class="step-label">
+            <input
+              type="checkbox"
+              class="step-checkbox"
+              ${step.done ? "checked" : ""}
+              onchange="toggleStep('${step.id}')"
+            />
+            <span class="step-text">${escapeHtml(step.text)}</span>
+          </label>
+          <button
+            type="button"
+            class="delete-step-btn"
+            onclick="deleteStep('${step.id}')"
+            title="حذف الخطوة"
+            aria-label="حذف الخطوة"
+          >✕</button>
+        </div>
+      `).join("");
+
+      renderProgress();
+    }
+
+    function renderFactors() {
+      const grid = document.getElementById("factorsGrid");
+      let totalPts = 0;
+
+      grid.innerHTML = factors.map(f => {
+        const lvl = FACTOR_LEVELS[f.levelIdx % FACTOR_LEVELS.length];
+        totalPts += lvl.pts;
+        return `
+          <button type="button" class="factor-chip" onclick="cycleFactor('${f.id}')" title="اضغط لتغيير المستوى">
+            <span class="factor-name">${escapeHtml(f.name)}</span>
+            <span class="factor-level ${lvl.cls}">${lvl.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      const avg = factors.length ? Math.round(totalPts / factors.length) : 0;
+      document.getElementById("factorsScore").textContent = `${avg}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleStep(id) {
+      const target = steps.find(s => s.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveSteps();
+      renderChecklist();
+    }
+
+    function deleteStep(id) {
+      steps = steps.filter(s => s.id !== id);
+      saveSteps();
+      renderChecklist();
+    }
+
+    function cycleFactor(id) {
+      const target = factors.find(f => f.id === id);
+      if (!target) return;
+      target.levelIdx = (target.levelIdx + 1) % FACTOR_LEVELS.length;
+      saveFactors();
+      renderFactors();
+    }
+
+    document.getElementById("addStepForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("newStepInput");
+      const val = input.value.trim();
+      if (!val) return;
+      steps.push({
+        id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        text: val,
+        done: false
+      });
+      input.value = "";
+      saveSteps();
+      renderChecklist();
+    });
+
+    document.getElementById("resetStepsBtn").addEventListener("click", () => {
+      steps = steps.map(s => ({ ...s, done: false }));
+      saveSteps();
+      renderChecklist();
+    });
+
+    document.getElementById("resetFactorsBtn").addEventListener("click", () => {
+      factors = factors.map(f => ({ ...f, levelIdx: 0 }));
+      saveFactors();
+      renderFactors();
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderFactors();
+    renderChecklist();
+  </script>
+</body>
+</html>
